@@ -19,6 +19,7 @@ Collate: aaa_auto.R aaa_globals.R basic.fctns.R bigdata.R Class.R
         RMmodels.R RMmodelsConvenience.R RMmodelsSpecial.R RQmodels.R
         generatemodels.R zzz.R
 License: GPL (>= 3)
+Remotes: eborgnine/RandomFieldsUtils
 URL: https://www.wim.uni-mannheim.de/schlather/publications/software
 Packaged: 2022-01-17 02:19:22 UTC; schlather
 NeedsCompilation: yes
