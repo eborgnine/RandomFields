@@ -37,11 +37,23 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
+          # Hard deps only for recursion; install non-Tk Suggests explicitly.
           dependencies: '"hard"'
           cache: false
           extra-packages: |
             any::rcmdcheck
             github::eborgnine/RandomFieldsUtils
+            any::colorspace
+            any::RColorBrewer
+            any::mvtnorm
+            any::terra
+            any::spam
+            any::minqa
+            any::soma
+            any::optimx
+            any::nloptr
+            any::pso
+            any::GenSA
 
       - uses: r-lib/actions/check-r-package@v2
         with:
