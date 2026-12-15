@@ -7,10 +7,9 @@
 \alias{RFspDataFrame2dataArray,RFspatialGridDataFrame-method}
 \alias{show,RFspatialGridDataFrame-method}
 \alias{coerce,RFspatialGridDataFrame,data.frame-method}
-\alias{coerce,SpatialGridDataFrame,RFspatialGridDataFrame-method}
 \alias{coerce,RFspatialGridDataFrame,RFspatialPointsDataFrame-method}
 \alias{coerce,RFspatialGridDataFrame,RFspatialPointsDataFrame,ANY-method}
-\alias{GridTopology2gridVectors,GridTopology-method}
+\alias{GridTopology2gridVectors,RFgridTopology-method}
 \alias{GridTopology2gridVectors,matrix-method}
 %\alias{coordinates,RFspatialGridDataFrame-method} only for
  %"RFpointsDataFrame" and "RFgridDataFrame" defined
@@ -20,6 +19,7 @@
 \alias{[<-,RFspatialGridDataFrame-method}
 \alias{[<-,RFspatialGridDataFrame,ANY,ANY,ANY-method}
 \alias{dimensions,RFspatialGridDataFrame-method}
+\alias{coordinates,RFspatialGridDataFrame-method}
 %\alias{isGridded,RFspatialGridDataFrame-method}
 \alias{variance,RFspatialGridDataFrame-method}
 %% S3 methodsgr
@@ -35,11 +35,9 @@
 
 \title{Class "RFspatialGridDataFrame" }
 \description{ Class for spatial attributes that have spatial or
-  spatio-temporal locations (at least of dimension 2) 
-  on a (full) regular grid. Direct extension of class
-  \command{\link[sp:SpatialGridDataFrame-class]{SpatialGridDataFrame}
-    from the \pkg{sp}-package. See \command{\link{sp2RF}} for an explicit
-    transformation.}
+  spatio-temporal locations (at least of dimension 2)
+  on a (full) regular grid. See \command{\link{sp2RF}} for conversion
+  from terra objects.
 }
 
 \usage{
@@ -70,29 +68,11 @@
     \item{\code{data}:}{object of class \code{\link{data.frame}};
       containing attribute data } 
     \item{\code{grid}:}{object of class
-      \command{\link[=GridTopology-class]{GridTopology}}; grid
-      parameters } 
-    %\item{\code{grid.index}:}{see \link{SpatialPixels-class}; this slot
-    % is of zero length for this class, as the grid is full }
-    %\item{\code{coords}:}{matrix containing a subset of
-    % \code{grid} }
-    %numeric matrix or data.frame with coordinates
-    % (each row is a 
-    % point); in case of SpatialPointsDataFrame an object of class
-    % SpatialPoints-class is also allowed
-    % 
-    % see \link{SpatialPoints}; points slot which is
-    % not actually filled with all coordinates (only with min/max)
+      \command{\link{RFgridTopology}}; grid parameters }
     \item{\code{bbox}:}{matrix specifying the bounding box }
-    \item{\code{proj4string}:}{object of class \code{\link[sp:CRS-class]{CRS}};
-      projection }
+    \item{\code{crs}:}{character string with the coordinate reference
+      system, or \code{NA} }
   }
-}
-
-\section{Extends}{
-  Class \code{"SpatialGridDataFrame"}, directly.
-  Class \code{"SpatialGrid"}, by class \code{"SpatialGridDataFrame"}.
-  Class \code{"Spatial"}, by class \code{"SpatialGrid"}.
 }
 
 \section{Methods}{
@@ -115,14 +95,13 @@
 }
 
  \item{show}{\code{signature(x = "RFspatialGridDataFrame")}:
- uses the \command{show}-method for class
- \command{\link[sp]{SpatialGridDataFrame}}.}
+ prints a summary of the object.}
  \item{print}{\code{signature(x = "RFspatialGridDataFrame")}:
    identical to \command{show}-method}
  
  \item{RFspDataFrame2conventional}{\code{signature(obj =
 	"RFspatialGridDataFrame")}: conversion to a list of
- non-\pkg{sp}-package based objects; the \code{data}-slot
+ conventional objects; the \code{data}-slot
  is converted to an array of dimension \eqn{[1*(vdim>1) +
 	space-time-dimension + 1*(n>1)]}; the \code{grid}-slot is
  converted to a 3-row matrix; the grid definition of a possible
@@ -200,7 +179,7 @@ RFoptions(seed=0) ## *ANY* simulation will have the random seed 0; set
 
 n <- 3
 
-x <- GridTopology(cellcentre.offset=c(0, 0),
+x <- RFgridTopology(cellcentre.offset=c(0, 0),
  cellsize=c(1, 0.2),
  cells.dim=c(10, 30))
 f <- RFsimulate(model=RMexp(), x=x, n=n)

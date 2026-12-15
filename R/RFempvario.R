@@ -39,8 +39,9 @@ rfempirical <- function(x, y = NULL, z = NULL, T = NULL, data, grid,
   ## make sure that exactly one negative value appears, and that zero is
   ## added if bin starts with a positive value
   stopifnot(length(theta) <= 1, length(phi) <= 1)
-  if ((is(data, "RFsp") || isSpObj(data)) && !missing(x))
-    stop("x, y, z, T may not be given if 'data' is of class 'RFsp' or an 'sp' object")
+  if ((is(data, "RFsp") || is.SpatRaster(data) || is.SpatVector(data)) &&
+      !missing(x))
+    stop("x, y, z, T may not be given if 'data' is of class 'RFsp' or a terra object")
 
   ## to do: distances
   if (!missing(distances) && length(distances)>0)

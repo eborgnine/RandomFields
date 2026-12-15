@@ -135,10 +135,12 @@
     
     \item \bold{S3 and S4 objects}
     \itemize{      
-      \item The functions return S4 objects
-      based on the package \pkg{sp},
+      \item The functions return S4 objects of class
+      \code{\link[=RFsp-class]{RFsp}}
       if \code{\link[=RFoptions]{spConform=TRUE}}.
       This is the default.
+      Optionally, \pkg{terra} \code{SpatRaster} objects can be used
+      as input and are returned when the input was a \code{SpatRaster}.
       
       
       If \code{\link[=RFoptions]{spConform=FALSE}},
@@ -154,7 +156,7 @@
       objects
 
       \item use \command{\link{sp2RF}} for an explicit transformation
-      of \pkg{sp} objects to S4 objects of \pkg{RandomFields}.
+      of terra objects to S4 objects of \pkg{RandomFields}.
       
       \item
       Further generic functions are available for fitted models,

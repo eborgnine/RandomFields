@@ -332,7 +332,7 @@ RFfractaldim <-
   if (any(is.na(mode <- modes[pmatch(mode, modes)])))
     stop("unknown values of `mode'")
 
-  if (isSpObj(data)) data <- sp2RF(data)
+  if (is.SpatRaster(data) || is.SpatVector(data)) data <- sp2RF(data)
   if (is(data, "RFsp")) {
     if (!(missing(x) && length(y)==0 && length(z)==0 && length(T)==0))
       stop("x, y, z, T may not be given if 'data' is of class 'RFsp'")

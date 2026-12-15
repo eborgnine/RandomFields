@@ -167,9 +167,9 @@ data.columns <- function(data, model=NULL, xdim=0, force=FALSE, halt=TRUE,
 
   cn <- colnames(DATA)  
   if (isRFsp <- is(data, "RFsp")) {
-    xdim <- if (is(data, "SpatialPointsDataFrame") ||
+    xdim <- if (is(data, "RFspatialPointsDataFrame") ||
 		is(data, "RFpointsDataFrame")) ncol(data@coords)
-            else if (is(data, "SpatialGridDataFrame") ||
+            else if (is(data, "RFspatialGridDataFrame") ||
 		     is(data, "RFgridDataFrame")) length(data@grid@cells.dim)
 	    else stop("unknown class for 'data'")  
   } else {

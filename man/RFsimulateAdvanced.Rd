@@ -77,14 +77,14 @@
  }
  }
  \item{x}{matrix of coordinates, or vector of x coordinates, or object
- of class \code{\link[sp:GridTopology-class]{GridTopology}} or
+ of class \code{\link{RFgridTopology}} or
    \code{\link[terra:SpatRaster-class]{SpatRaster}}; 
  if matrix, \code{ncol(x)} is the dimension
  of the index space; matrix notation is required in case of more than 3 space
  dimensions; in this case, if \code{grid=FALSE}, \code{x_ij} is the
  i-th coordinate in the j-th dimension; otherwise, if
  \code{grid=TRUE}, the columns of \code{x} are interpreted as
- gridtriples (see \code{grid}); if of class \code{\link[sp:GridTopology-class]{GridTopology}},
+ gridtriples (see \code{grid}); if of class \code{\link{RFgridTopology}},
  \code{x} is interpreted as grid definition and \code{grid}
  is automatically set to \code{TRUE}. 
  }
@@ -287,7 +287,7 @@
  
  If \code{n > 1} the repetitions make the last dimension.
 
- Note: Conversion between the \pkg{sp}
+ Note: Conversion between the \code{RFsp}
  format and the conventional format can be
  done using the method \command{RFspDataFrame2conventional} and the
  function \command{conventional2RFspDataFrame}. 
@@ -454,7 +454,7 @@ plot(z)
 ##                                                         ##
 #############################################################
 
- x <- GridTopology(0, .1, 500)
+ x <- RFgridTopology(0, .1, 500)
 
  z <- RFsimulate(model=RPpoisson(RMgauss()), x=x, mpp.intensity = 100)
 

@@ -8,14 +8,13 @@
 \alias{coerce,RFspatialPointsDataFrame,RFspatialGridDataFrame-method}
 \alias{coerce,RFspatialPointsDataFrame,RFspatialGridDataFrame,ANY-method}
 \alias{coerce,RFspatialPointsDataFrame,data.frame-method}
-\alias{coerce,SpatialPointsDataFrame,RFspatialPointsDataFrame-method}
-\alias{coerce,SpatialPointsDataFrame,RFspatialPointsDataFrame-method}
 \alias{[,RFspatialPointsDataFrame-method}
 \alias{[,RFspatialPointsDataFrame,ANY,ANY-method}
 \alias{[,RFspatialPointsDataFrame,ANY,ANY,ANY-method}
 \alias{[<-,RFspatialPointsDataFrame-method}
 \alias{[<-,RFspatialPointsDataFrame,ANY,ANY,ANY-method}
 \alias{dimensions,RFspatialPointsDataFrame-method}
+\alias{coordinates,RFspatialPointsDataFrame-method}
 %\alias{isGridded,RFspatialPointsDataFrame-method}
 \alias{variance,RFspatialPointsDataFrame-method}
 
@@ -31,11 +30,9 @@
 
 \title{Class "RFspatialPointsDataFrame" }
 \description{ Class for spatial attributes that have spatial or
- spatio-temporal locations (at least of dimension 2) 
- that are not on a grid. Direct extension of class
- \code{\link[sp:SpatialPointsDataFrame-class]{SpatialPointsDataFrame}}
- from the \pkg{sp}-package. See \command{\link{sp2RF}} for an explicit
- transformation.}
+ spatio-temporal locations (at least of dimension 2)
+ that are not on a grid. See \command{\link{sp2RF}} for conversion
+ from terra objects.}
 
 
 \usage{
@@ -64,26 +61,11 @@
     \item{\code{data}:}{object of class
       \code{\link[methods:data.frame-class]{data.frame}}, 
       containing attribute data } 
-    \item{\code{coords.nrs}:}{See \code{\link{SpatialPointsDataFrame}}.
-    }    
-    \item{\code{coords}:}{matrix of coordinates (each row is a 
-      point); in case of SpatialPointsDataFrame an object of class
-      \code{\link[=SpatialPoints-class]{SpatialPoints}} is also allowed,
-      see \link{SpatialPoints}.}
+    \item{\code{coords}:}{matrix of coordinates (each row is a point)}
     \item{\code{bbox}:}{matrix specifying the bounding box }
-    \item{\code{proj4string}:}{object of class \code{\link[sp:CRS-class]{CRS};
-	projection }} 
+    \item{\code{crs}:}{character string with the coordinate reference
+      system, or \code{NA} }
   }
-}
-
-\section{Extends}{
-Class
-\code{\link[=SpatialPointsDataFrame-class]{SpatialPointsDataFrame}},
-directly. 
-Class \code{\link[=SpatialPoints-class]{SpatialPoints}}, by class
-\code{\link[=SpatialPointsDataFrame]{SpatialPointsDataFrame}}. 
-  Class \code{\link[=Spatial-class]{Spatial}},
-    by class \code{\link[=SpatialPoints]{SpatialPoints}}.
 }
 
 \section{Methods}{
@@ -97,13 +79,12 @@ Class \code{\link[=SpatialPoints-class]{SpatialPoints}}, by class
  for more details see \code{\link{plot-method}} or type
  \code{method?plot("RFspatialPointsDataFrame")}}
  \item{show}{\code{signature(x = "RFspatialPointsDataFrame")}:
- uses the \command{show}-method for class
- \command{\link[sp]{SpatialPointsDataFrame}}}
+ prints a summary of the object.}
  \item{print}{\code{signature(x = "RFspatialPointsDataFrame")}:
  identical to \command{show}-method}
  \item{RFspDataFrame2conventional}{\code{signature(obj =
 	"RFspatialPointsDataFrame")}: conversion to a list of
- non-\pkg{sp}-package based objects; the \code{data}-slot
+ conventional objects; the \code{data}-slot
  is converted to an array of dimension \eqn{[1*(vdim>1) +
 	space-time-dimension + 1*(n>1)]}}
  \item{coordinates}{\code{signature(x = "RFspatialPointsDataFrame")}:

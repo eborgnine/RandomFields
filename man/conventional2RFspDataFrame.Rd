@@ -15,7 +15,7 @@ conventional2RFspDataFrame(data, coords=NULL, gridTopology=NULL, n=1,
   \item{data}{array; of dimension \code{c(vdim, space-time-dim, n)};
     contains the values of the random field}
   \item{coords}{matrix of coordinates}
-  \item{gridTopology}{3-row-matrix or of class \code{\link[sp:GridTopology-class]{GridTopology}}; specifies
+  \item{gridTopology}{3-row-matrix or of class \code{\link{RFgridTopology}}; specifies
     the grid vectors; either
     \code{coords} or \code{gridTopology} must be \code{NULL}}
   \item{n}{number of iid copies of the random field, default is 1}

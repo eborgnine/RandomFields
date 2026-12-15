@@ -434,7 +434,7 @@ RMpolynome <- copyProp(RMpolynome, R.c)
 xRMranef <- function(formula=NULL, data, x, y=NULL, z=NULL, T=NULL, grid,
                     var, scale, Aniso, proj, raw, norm) {
   if (hasArg("data") || is.numeric(formula) || is.data.frame(data) || 
-      is(x, "RFsp") || isSpObj(x)) {
+      is(x, "RFsp") || is.SpatRaster(x) || is.SpatVector(x)) {
    formula <- RMcovariate(formula=formula, data=data, x=x, y=y, z=z, T=T,
                            grid=grid, raw=raw, norm=norm, addNA = TRUE)
   } else {

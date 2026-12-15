@@ -69,9 +69,9 @@ simulated <- RFsimulate(model = model, x=short.matrix)
 plot(simulated) 
 
 #############################################################
-## ... using GridTopology for the locations:
+## ... using RFgridTopology for the locations:
 len <- 21 ## more generally len <- (to-from)/step+1
-gridtop <- GridTopology(c(from,from), c(step,step), c(len,len))
+gridtop <- RFgridTopology(c(from,from), c(step,step), c(len,len))
 simulated <- RFsimulate(model = model, x=gridtop)
 plot(simulated) 
 

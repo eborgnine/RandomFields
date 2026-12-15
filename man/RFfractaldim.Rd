@@ -22,9 +22,9 @@ RFfractaldim(x, y = NULL, z = NULL, data, grid,
 }
 \arguments{
  \item{x}{\argX If
- \code{x} is not given and \code{data} is not an \pkg{sp} object, a grid with unit grid length is assumed}
+ \code{x} is not given and \code{data} is not an \code{RFsp} object, a grid with unit grid length is assumed}
  \item{y,z}{\argYz}
- \item{data}{the values measured; it can also be an \pkg{sp} object}
+ \item{data}{the values measured; it can also be an \code{RFsp} object}
  \item{grid}{\argGrid}
  \item{bin}{sequence of bin boundaries for the empirical variogram}
  \item{vario.n}{first \code{vario.n} values of the empirical variogram

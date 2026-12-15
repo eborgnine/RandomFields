@@ -1,17 +1,20 @@
 \name{sp2RF}
 \alias{sp2RF}
-\title{Transformation of an 'sp' object to an 'RFsp' object}
+\title{Transformation to an 'RFsp' object}
 \description{
-  The function transforms an 'sp' object to an 'RFsp' object.
+  The function sets the \code{.RFparams} slot on an existing
+  \code{RFsp} object, or builds an \code{RFsp} object from a
+  \pkg{terra} \code{SpatRaster} or \code{SpatVector}.
 
-  This explicit transformation is only necessary if several variables and
+  An explicit transformation is only necessary if several variables and
   repeated measurements are given.
 }
 \usage{
 sp2RF(sp, param=list(n=1, vdim=1)) 
 }
 \arguments{
-  \item{sp}{an \sQuote{sp} object}
+  \item{sp}{an \code{RFsp} object, or a \pkg{terra}
+    \code{SpatRaster} / \code{SpatVector}}
   \item{param}{\code{n}: number of repetitions; \code{vdim}: the number of
     variables (multivariability)
   }
@@ -43,12 +46,10 @@ n <- 5
 x <- runif(p, 0, 1)
 y <- runif(p, 0, 1)
 z <- RFsimulate(RMexp(), x=x, y=y, n=n)
-z1 <- z2 <- as.data.frame(z)
-coordinates(z2) <- ~coords.x1 + coords.x2
 
 (emp.var <- RFvariogram(data=z))
-(emp.var1 <- RFvariogram(data=z1))
-(emp.var2 <- RFvariogram(data=sp2RF(z2, param=list(n=n, vdim=1))))
+(emp.var1 <- RFvariogram(data=as.data.frame(z)))
+(emp.var2 <- RFvariogram(data=sp2RF(z, param=list(n=n, vdim=1))))
 
 stopifnot(all.equal(emp.var, emp.var1))
 stopifnot(all.equal(emp.var, emp.var2))

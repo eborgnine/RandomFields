@@ -654,7 +654,7 @@ RFsimulate <- function (model, x, y = NULL, z = NULL, T = NULL, grid=NULL,
 
    ### conditional simulation ###############################################
   if (cond.simu) {
-    if (isSpObj(data)) data <- sp2RF(data)
+    if (is.SpatRaster(data) || is.SpatVector(data)) data <- sp2RF(data)
     stopifnot(missing(distances) || is.null(distances))
     res <- switch(GetProcessType(model),
                   RPgauss = 

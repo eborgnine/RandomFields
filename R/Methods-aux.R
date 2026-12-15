@@ -44,126 +44,234 @@ compareGridBooleans <- function(grid, gridtmp) {
                   ";  grid is set to ", as.character(gridtmp), sep=""))
 }
 
-isSpObj <- function(x)
-#  (is(x, "SpatialGridDataFrame") || is(x, "SpatialPointsDataFrame")) &&
-  is(x, "Spatial") && ## version brasilien
-  !is(x, "RFsp")
-
-## terra SpatRaster support (replaces former raster::Raster* handling)
+## terra SpatRaster support
 is.SpatRaster <- function(x) inherits(x, "SpatRaster")
+is.SpatVector <- function(x) inherits(x, "SpatVector")
 
 spatRasterToGridTopology <- function(x) {
   if (!requireNamespace("terra", quietly = TRUE))
     stop("package 'terra' is required to use SpatRaster objects")
   r <- terra::res(x)
-  sp::GridTopology(cellcentre.offset =
-                     c(terra::xmin(x) + r[1] / 2, terra::ymin(x) + r[2] / 2),
-                   cellsize = r,
-                   cells.dim = as.integer(c(terra::ncol(x), terra::nrow(x))))
+  RFgridTopology(cellcentre.offset =
+                   c(terra::xmin(x) + r[1] / 2, terra::ymin(x) + r[2] / 2),
+                 cellsize = r,
+                 cells.dim = as.integer(c(terra::ncol(x), terra::nrow(x))))
 }
 
 as.SpatRaster <- function(x, template = NULL) {
   if (!requireNamespace("terra", quietly = TRUE))
     stop("package 'terra' is required to use SpatRaster objects")
+  if (is(x, "RFspatialGridDataFrame") || is(x, "RFgridDataFrame")) {
+    g <- x@grid
+    if (length(g@cells.dim) < 2L)
+      stop("SpatRaster conversion requires a grid with at least 2 dimensions")
+    xmin <- g@cellcentre.offset[1L] - g@cellsize[1L] / 2
+    xmax <- g@cellcentre.offset[1L] + (g@cells.dim[1L] - 0.5) * g@cellsize[1L]
+    ymin <- g@cellcentre.offset[2L] - g@cellsize[2L] / 2
+    ymax <- g@cellcentre.offset[2L] + (g@cells.dim[2L] - 0.5) * g@cellsize[2L]
+    r <- terra::rast(nrows = g@cells.dim[2L], ncols = g@cells.dim[1L],
+                     xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax)
+    ## @data is stored with the second coordinate running high to low,
+    ## matching terra cell order (row-major from ymax)
+    terra::values(r) <- as.matrix(x@data)
+    if (!is.null(template) && is.SpatRaster(template))
+      terra::crs(r) <- terra::crs(template)
+    else if (is(x, "RFspatialGridDataFrame") &&
+             length(x@crs) && !is.na(x@crs) && nzchar(x@crs))
+      terra::crs(r) <- x@crs
+    return(r)
+  }
   r <- terra::rast(x)
   if (!is.null(template) && is.SpatRaster(template))
     terra::crs(r) <- terra::crs(template)
   r
 }
 
-
-sp2RF <- function(sp, param=list(n=1, vdim=1)) {
-  class(sp) <- paste("RF", tolower(substr(class(sp), 1, 1)),
-                       substring(class(sp), 2),  sep="")
-  sp@.RFparams <- AddUnits(param)
-  validObject(sp)
-  return(sp)
+crsAsCharacter <- function(proj4string) {
+  if (is.null(proj4string) || length(proj4string) == 0)
+    return(as.character(NA))
+  if (is.character(proj4string))
+    return(proj4string[1L])
+  if (inherits(proj4string, "CRS"))
+    return(as.character(proj4string@projargs)[1L])
+  as.character(proj4string)[1L]
 }
 
-convert2GridTopology <- function(grid){
-  if (!is(grid, "GridTopology")) {
-    if (is.null(dim(grid)))
-      grid <- matrix(grid, ncol=1)
-    stopifnot(nrow(grid)==3)
-    grid <- sp::GridTopology(cellcentre.offset=grid[1,],
-                             cellsize=grid[2,],
-                             cells.dim=grid[3,])
+bboxFromGrid <- function(grid) {
+  n <- length(grid@cells.dim)
+  bb <- cbind(grid@cellcentre.offset - grid@cellsize / 2,
+              grid@cellcentre.offset + (grid@cells.dim - 0.5) * grid@cellsize)
+  colnames(bb) <- c("min", "max")
+  if (!is.null(names(grid@cellcentre.offset)))
+    rownames(bb) <- names(grid@cellcentre.offset)
+  bb
+}
+
+bboxFromCoords <- function(coords) {
+  bbox <- t(apply(coords, 2, range))
+  colnames(bbox) <- c("min", "max")
+  bbox
+}
+
+## Convert regular point coordinates to an RFgridTopology.
+## First index runs fastest (expand.grid order).
+pointsToGridTopology <- function(coords) {
+  if (is.null(dim(coords)))
+    coords <- matrix(coords, ncol = 1L)
+  coords <- as.matrix(coords)
+  nd <- ncol(coords)
+  offset <- numeric(nd)
+  cellsize <- numeric(nd)
+  cells.dim <- integer(nd)
+  for (i in seq_len(nd)) {
+    u <- sort(unique(coords[, i]))
+    cells.dim[i] <- length(u)
+    offset[i] <- u[1L]
+    if (length(u) == 1L) {
+      cellsize[i] <- 1
+    } else {
+      d <- diff(u)
+      if (any(abs(d - d[1L]) > sqrt(.Machine$double.eps) * (1 + abs(d[1L]))))
+        stop("points do not form a regular grid")
+      cellsize[i] <- d[1L]
+    }
   }
-  return(grid)
+  if (prod(cells.dim) != nrow(coords))
+    stop("points do not form a full regular grid")
+  RFgridTopology(cellcentre.offset = offset,
+                 cellsize = cellsize,
+                 cells.dim = cells.dim)
 }
-     
+
+
+sp2RF <- function(sp, param = list(n = 1, vdim = 1)) {
+  if (is(sp, "RFsp")) {
+    sp@.RFparams <- AddUnits(param)
+    validObject(sp)
+    return(sp)
+  }
+  if (is.SpatRaster(sp)) {
+    if (!requireNamespace("terra", quietly = TRUE))
+      stop("package 'terra' is required to convert SpatRaster objects")
+    grid <- spatRasterToGridTopology(sp)
+    vals <- terra::values(sp)
+    if (is.null(dim(vals))) vals <- matrix(vals, ncol = 1L)
+    data <- as.data.frame(vals)
+    crs <- terra::crs(sp, proj = TRUE)
+    if (length(crs) == 0 || !nzchar(crs)) crs <- as.character(NA)
+    return(new("RFspatialGridDataFrame",
+               data = data,
+               grid = grid,
+               bbox = bboxFromGrid(grid),
+               crs = as.character(crs)[1L],
+               .RFparams = AddUnits(param)))
+  }
+  if (is.SpatVector(sp)) {
+    if (!requireNamespace("terra", quietly = TRUE))
+      stop("package 'terra' is required to convert SpatVector objects")
+    coords <- terra::crds(sp)
+    vals <- terra::values(sp)
+    if (is.null(vals) || ncol(vals) == 0)
+      vals <- data.frame(variable1 = rep(NA_real_, nrow(coords)))
+    else
+      vals <- as.data.frame(vals)
+    crs <- terra::crs(sp, proj = TRUE)
+    if (length(crs) == 0 || !nzchar(crs)) crs <- as.character(NA)
+    if (ncol(coords) == 1L)
+      return(RFpointsDataFrame(data = vals, coords = coords,
+                               RFparams = param))
+    return(new("RFspatialPointsDataFrame",
+               data = vals,
+               coords = coords,
+               bbox = bboxFromCoords(coords),
+               crs = as.character(crs)[1L],
+               .RFparams = AddUnits(param)))
+  }
+  if (inherits(sp, "Spatial") ||
+      any(c("SpatialGridDataFrame", "SpatialPointsDataFrame",
+            "SpatialGrid", "SpatialPoints") %in% class(sp)))
+    stop("objects from package 'sp' are no longer accepted; ",
+         "use RFsp classes or terra SpatRaster / SpatVector objects")
+  stop("sp2RF expects an RFsp, SpatRaster or SpatVector object")
+}
+
+convert2GridTopology <- function(grid) {
+  if (is(grid, "RFgridTopology"))
+    return(grid)
+  if (is.null(dim(grid)))
+    grid <- matrix(grid, ncol = 1)
+  stopifnot(nrow(grid) == 3)
+  RFgridTopology(cellcentre.offset = grid[1, ],
+                 cellsize = grid[2, ],
+                 cells.dim = grid[3, ])
+}
 
 
 ## Generate Objects ########################################################
 
 RFspatialGridDataFrame <- function(grid, data,
-                                   proj4string = sp::CRS(as.character(NA)),
-                                   RFparams=list(n=1, vdim=1)) {
-  if (!is(grid, "GridTopology") && (is.vector(data) || ncol(data) == 1)) {
+                                   proj4string = as.character(NA),
+                                   RFparams = list(n = 1, vdim = 1)) {
+  if (!is(grid, "RFgridTopology") && (is.vector(data) || ncol(data) == 1)) {
     if (hasArg("proj4string")) stop("please use 'RFgridDataFrame' directly")
-    return(RFgridDataFrame(data=data, grid=grid, RFparams=RFparams))
+    return(RFgridDataFrame(data = data, grid = grid, RFparams = RFparams))
   }
   grid <- convert2GridTopology(grid)
-  tmp <- sp::SpatialGridDataFrame(grid=grid,
-                                  data = if (is.data.frame(data)) data else
-                                  data.frame(data),
-                                  proj4string=proj4string)
-  return(sp2RF(tmp, RFparams))
-#  tmp <- as(tmp, "RFspatialGridDataFrame")
-#  tmp@.RFparams <- AddUnits(RFparams)
-#  validObject(tmp)
-#  return(tmp)
+  data <- if (is.data.frame(data)) data else data.frame(data)
+  RFparams$n <- as.integer(RFparams$n)
+  RFparams$vdim <- as.integer(RFparams$vdim)
+  new("RFspatialGridDataFrame",
+      data = data,
+      grid = grid,
+      bbox = bboxFromGrid(grid),
+      crs = crsAsCharacter(proj4string),
+      .RFparams = AddUnits(RFparams))
 }
 
 RFspatialPointsDataFrame <- function(coords, data, coords.nrs = numeric(0),
-                                     proj4string = sp::CRS(as.character(NA)), 
+                                     proj4string = as.character(NA),
                                      match.ID = TRUE, bbox = NULL,
                                      coordunits = NULL,
                                      varunits = NULL,
-                                     RFparams=list(n=1, vdim=1)) {
+                                     RFparams = list(n = 1, vdim = 1)) {
   if (hasArg("coordunits"))
-    warning("'coordunits' currently does not have an effect") 
+    warning("'coordunits' currently does not have an effect")
   if (hasArg("varunits"))
-    warning("'varunits' currently does not have an effect") 
+    warning("'varunits' currently does not have an effect")
+  ## coords.nrs and match.ID are kept for call signature compatibility
   if (is.vector(coords)) {
     if (hasArg("coords.nrs") || hasArg("proj4string") || hasArg("match.ID"))
       stop("Please use 'RFpointsDataFrame' directly")
-    return(RFpointsDataFrame(coords=coords, data=data, RFparams=RFparams))
+    return(RFpointsDataFrame(coords = coords, data = data, RFparams = RFparams))
   }
-  if (is.null(bbox)) {
-    bbox <- t(apply(coords, 2, range))
-    colnames(bbox) <- c("min", "max")    
-  }
-
-  tmp <- sp::SpatialPointsDataFrame(coords=coords,
-                                    ##if (is.data.frame(coords)) coords
-                                      ##     else data.frame(coords),
-                                    data=if (is.data.frame(data)) data
-                                         else data.frame(data),
-                                    coords.nrs=coords.nrs,
-                                    proj4string=proj4string, 
-                                    match.ID=match.ID, bbox=bbox)
-
+  coords <- as.matrix(coords)
+  if (is.null(bbox))
+    bbox <- bboxFromCoords(coords)
+  data <- if (is.data.frame(data)) data else data.frame(data)
   RFparams$n <- as.integer(RFparams$n)
   RFparams$vdim <- as.integer(RFparams$vdim)
-  return(sp2RF(tmp, RFparams))
-
+  new("RFspatialPointsDataFrame",
+      data = data,
+      coords = coords,
+      bbox = bbox,
+      crs = crsAsCharacter(proj4string),
+      .RFparams = AddUnits(RFparams))
 }
 
 RFgridDataFrame <- function(data, grid,
-                            RFparams=list()){
+                            RFparams = list()) {
   grid <- convert2GridTopology(grid)
   data <- as.data.frame(data)
-  return(new("RFgridDataFrame", data=data, grid=grid,
-             .RFparams=AddUnits(RFparams)))
+  new("RFgridDataFrame", data = data, grid = grid,
+      .RFparams = AddUnits(RFparams))
 }
 
-RFpointsDataFrame <- function(data=data.frame(NULL), coords=as.numeric(NULL),
-                              RFparams=list(n=1, vdim=1)){
+RFpointsDataFrame <- function(data = data.frame(NULL), coords = as.numeric(NULL),
+                              RFparams = list(n = 1, vdim = 1)) {
   data <- as.data.frame(data)
   if (is.null(dim(coords))) coords <- matrix(coords)
-  return(new("RFpointsDataFrame", data=data, coords=coords,
-             .RFparams=AddUnits(RFparams)))
+  new("RFpointsDataFrame", data = data, coords = coords,
+      .RFparams = AddUnits(RFparams))
 }
 
 
@@ -234,7 +342,7 @@ cbind_RFsp <- function(...) {  ##copied from sp package
   ##for (i in 2:ngrds)
   ##	gr@data = cbind(gr@data, grds[[i]]@data)
   if (is(gr, "RFspatialGridDataFrame"))
-    sp::proj4string(gr) = sp::CRS(sp::proj4string(grds[[1]]))
+    gr@crs <- grds[[1]]@crs
   gr
 }
 
@@ -404,10 +512,7 @@ spatialPointsObject2conventional <- function(obj) {
     RFparams <- obj@.RFparams
     RFparams$n <- 1
     
-    rpdf <- RFpointsDataFrame(coords=unique(x[, idxT1]),
-                              data=double(length(unique(x[,idxT1]))),
-                              RFparams=RFparams)
-    T <- sp::points2grid(rpdf)
+    T <- pointsToGridTopology(unique(x[, idxT1, drop = FALSE]))
     
     if (obj@.RFparams$vdim==1) {
       dim(data) <- c(dim_data[1]/T@cells.dim, T@cells.dim, dim_data[-1:-2])
@@ -457,13 +562,13 @@ prepare4RFspDataFrame <- function(info, RFopt, x, y, z, T, grid=NULL,
   if (is.null(coordnames))
     coordnames <- SystemCoordNames(locinfo=locinfo, RFopt=RFopt)
   
-  ## coords or GridTopology 
+  ## coords or RFgridTopology
   if (locinfo$grid) {
     coords <- NULL
     xgr <- cbind(locinfo$xgr, locinfo$T)
     colnames(xgr) <- coordnames
     xgr[is.na(xgr)] <- 0
-    gridTopology <- sp::GridTopology(xgr[1, ], xgr[2, ], xgr[3, ])
+    gridTopology <- RFgridTopology(xgr[1, ], xgr[2, ], xgr[3, ])
   } else { ## grid == FALSE
     gridTopology <- NULL
     

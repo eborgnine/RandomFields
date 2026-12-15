@@ -23,32 +23,91 @@
 
 
 ##########################################################################
-## classes for 2- and higher-dimensional data objects, based on ##########
-## Spatial classes from 'sp'-package                            ##########
+## grid topology and RFsp data classes (no 'sp' package dependency) ######
 
 
-setClass("RFspatialGridDataFrame", contains ="SpatialGridDataFrame",
-         representation(.RFparams="list") )
-setValidity("RFspatialGridDataFrame", 
+setClass("RFgridTopology",
+         representation(cellcentre.offset = "numeric",
+                        cellsize = "numeric",
+                        cells.dim = "integer"),
+         prototype(cellcentre.offset = numeric(0),
+                   cellsize = numeric(0),
+                   cells.dim = integer(0)))
+setValidity("RFgridTopology",
             function(object) {
+              n <- length(object@cellcentre.offset)
+              if (length(object@cellsize) != n || length(object@cells.dim) != n)
+                return("cellcentre.offset, cellsize and cells.dim must have the same length")
+              if (n > 0 && any(object@cells.dim < 1L))
+                return("cells.dim must be positive integers")
+              TRUE
+            })
+
+RFgridTopology <- function(cellcentre.offset, cellsize, cells.dim) {
+  offset <- as.numeric(cellcentre.offset)
+  ## names only on cellcentre.offset (used for coordinate labels);
+  ## do not name cells.dim - that leaks into dim() of arrays
+  nms <- names(cellcentre.offset)
+  if (is.null(nms)) nms <- names(cells.dim)
+  if (!is.null(nms)) names(offset) <- nms
+  new("RFgridTopology",
+      cellcentre.offset = offset,
+      cellsize = as.numeric(cellsize),
+      cells.dim = as.integer(cells.dim))
+}
+
+
+## classes for 2- and higher-dimensional data objects ####################
+
+setClass("RFspatialGridDataFrame",
+         representation(data = "data.frame",
+                        grid = "RFgridTopology",
+                        bbox = "matrix",
+                        crs = "character",
+                        .RFparams = "list"),
+         prototype(data = data.frame(),
+                   grid = new("RFgridTopology"),
+                   bbox = matrix(numeric(0), ncol = 2),
+                   crs = as.character(NA),
+                   .RFparams = list()))
+setValidity("RFspatialGridDataFrame",
+            function(object) {
+              if (length(object@grid@cells.dim) < 2L)
+                return("this class is for grids with at least 2 dimensions; use 'RFgridDataFrame' for 1D")
+              if (nrow(object@data) != prod(object@grid@cells.dim))
+                return("data must have one row per grid cell")
               return(check.validity.n.vdim(object))
             })
 
 
-setClass("RFspatialPointsDataFrame", contains ="SpatialPointsDataFrame",
-         representation(.RFparams="list") )
-setValidity("RFspatialPointsDataFrame", 
+setClass("RFspatialPointsDataFrame",
+         representation(data = "data.frame",
+                        coords = "matrix",
+                        bbox = "matrix",
+                        crs = "character",
+                        .RFparams = "list"),
+         prototype(data = data.frame(),
+                   coords = matrix(numeric(0), ncol = 0),
+                   bbox = matrix(numeric(0), ncol = 2),
+                   crs = as.character(NA),
+                   .RFparams = list()))
+setValidity("RFspatialPointsDataFrame",
             function(object) {
+              if (nrow(object@data) != nrow(object@coords))
+                return("data and coords must have the same number of rows")
+              if (ncol(object@coords) < 2L)
+                return("coords must have at least 2 columns; use 'RFpointsDataFrame' for 1D")
               return(check.validity.n.vdim(object))
             })
 
 
 ## classes for 1-dimensional data objects ################################
 
-setClass("RFgridDataFrame", 
-         representation(data="data.frame", grid="GridTopology",
-                        .RFparams="list"))
-setValidity("RFgridDataFrame", 
+setClass("RFgridDataFrame",
+         representation(data = "data.frame",
+                        grid = "RFgridTopology",
+                        .RFparams = "list"))
+setValidity("RFgridDataFrame",
             function(object) {
               if (length(object@grid@cells.dim) > 1)
                 return("this class is only for 1-dimensional coordinates")
@@ -57,15 +116,16 @@ setValidity("RFgridDataFrame",
               return(check.validity.n.vdim(object))
             })
 
-setClass("RFpointsDataFrame", 
-         representation(data="data.frame", coords="matrix",
-                        .RFparams="list"),
-         prototype(data=data.frame(NULL), coords=NULL, .RFparams=list()))
-setValidity("RFpointsDataFrame", 
+setClass("RFpointsDataFrame",
+         representation(data = "data.frame",
+                        coords = "matrix",
+                        .RFparams = "list"),
+         prototype(data = data.frame(NULL), coords = NULL, .RFparams = list()))
+setValidity("RFpointsDataFrame",
             function(object) {
               if (nrow(object@data) != length(object@coords))
                 return("data and coords must have the same length")
-              if (ncol(object@coords)!=1)
+              if (ncol(object@coords) != 1)
                 return("coords must have exactly 1 column, otherwise use class 'RFspatialPointsDataFrame'")
               return(check.validity.n.vdim(object))
             })
@@ -94,7 +154,7 @@ check.validity.n.vdim <- function(object) {
          object@.RFparams$vdim, " variable(s)",
          if (var.given) " and the variances",
          " given.",
-         if (object@.RFparams$n * object@.RFparams$vdim == 1) "\nEither wrong parameters have been given for 'RFspatialGridDataFrame' or 'RFspatialPointsDataFrame' or an explicite transformation of the data from 'sp' objects to 'RFsp' objects has not been performed with 'sp2RF'.")
+         if (object@.RFparams$n * object@.RFparams$vdim == 1) "\nEither wrong parameters have been given for 'RFspatialGridDataFrame' or 'RFspatialPointsDataFrame' or an explicit transformation of the data to 'RFsp' objects has not been performed with 'sp2RF'.")
   }
   return(TRUE)
 }

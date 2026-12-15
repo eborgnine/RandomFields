@@ -14,6 +14,7 @@
 \alias{[<-,RFgridDataFrame-method}
 \alias{[<-,RFgridDataFrame,ANY,ANY,ANY-method}
 \alias{dimensions,RFgridDataFrame-method}
+\alias{coordinates,RFgridDataFrame-method}
 %\alias{isGridded,RFgridDataFrame-method}
 \alias{variance,RFgridDataFrame-method}
 %% S3 methods
@@ -69,7 +70,7 @@
 }
  \item{\code{data}:}{object of class \code{\link[methods:data.frame-class]{data.frame}},
  containing attribute data } 
- \item{\code{grid}:}{object of class \code{\link[sp:GridTopology-class]{GridTopology}}.}
+ \item{\code{grid}:}{object of class \code{\link{RFgridTopology}}.}
  }
 }
 
@@ -85,12 +86,12 @@
  for more details see \code{\link{plot-method}} or type
  \code{method?plot("RFgridDataFrame")}}
  \item{show}{\code{signature(x = "RFgridDataFrame")}:
- uses the \command{show}-method for class \code{\link[=SpatialGridDataFrame-class]{SpatialGridDataFrame}}.}
+ prints a summary of the object.}
  \item{print}{\code{signature(x = "RFgridDataFrame")}:
  identical to \command{show}-method}
  \item{RFspDataFrame2conventional}{\code{signature(obj =
 	"RFgridDataFrame")}: conversion to a list of
- non-\pkg{sp}-package based objects; the \code{data}-slot
+ conventional objects; the \code{data}-slot
  is converted to an array of dimension \eqn{[1*(vdim>1) +
 	space-time-dimension + 1*(n>1)]}}
  \item{coordinates}{\code{signature(x = "RFgridDataFrame")}:

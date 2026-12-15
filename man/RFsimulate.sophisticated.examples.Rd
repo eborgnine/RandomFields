@@ -54,7 +54,7 @@ hist(z@data[,1])
 #############################################################
 
 ### Smith's Gaussian extremal process
-x <- GridTopology(0, .1, 500)
+x <- RFgridTopology(0, .1, 500)
 z <- RFsimulate(RPsmith(RMgauss()), x=x, n=10)
 plot(z, nmax=3)
 
@@ -92,7 +92,7 @@ m <- list(RMmppplus(RPgauss(RMgauss())),
           RPgauss(RMgauss()),
           RMgauss())
 
- x <- GridTopology(0, .1, 500)
+ x <- RFgridTopology(0, .1, 500)
 
 for (i in 1:3){ %# same seed always
   z <- RFsimulate(model=Schlather(m[[i]]),x=x, n=2, seed=0)
@@ -110,7 +110,7 @@ for (i in 1:3){ %# same seed always
  
  
 ## mixture of extremal Gaussian models:
-x <- GridTopology(0, .03, 500)
+x <- RFgridTopology(0, .03, 500)
 model <- RMmppplus(RPgauss(RMgauss()), RPgauss(RMexp()),
                    p = c(0.7, 0.3))
 

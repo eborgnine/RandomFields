@@ -338,9 +338,9 @@ from <- 0
 step <- .1 
 len <- 50  # nicer if len=100 %ok
 \dontshow{if(RFoptions()$internal$examples_red){warning("reduced 'len'"); len<-3}} 
-x1D <- GridTopology(from, step, len)
-x2D <- GridTopology(rep(from, 2), rep(step, 2), rep(len, 2))
-x3D <- GridTopology(rep(from, 3), rep(step, 3), rep(len, 3))
+x1D <- RFgridTopology(from, step, len)
+x2D <- RFgridTopology(rep(from, 2), rep(step, 2), rep(len, 2))
+x3D <- RFgridTopology(rep(from, 3), rep(step, 3), rep(len, 3))
 
 ## 1-dimensional
 sim1D <- RFsimulate(model = model, x=x1D, n=6) 

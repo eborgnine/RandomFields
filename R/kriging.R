@@ -412,7 +412,7 @@ RFinterpolate <- function(model, x, y=NULL, z=NULL, T=NULL, grid=NULL,
 #      Print(xgr, coordnames.incl.T)
       
       colnames(xgr) <- coordnames.incl.T
-      gridTopology <- sp::GridTopology(xgr[1, ], xgr[2, ], xgr[3, ])
+      gridTopology <- RFgridTopology(xgr[1, ], xgr[2, ], xgr[3, ])
       ## bis 3.0.70 hier eine alternative
     } else {
       coords <- list(x=all$X$x, T=all$X$T)

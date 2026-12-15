@@ -6,7 +6,7 @@
 
 \newcommand{\argModel}{ object of class  \code{\link[=RMmodel-class]{RMmodel}}, \command{\link{RFformula}} or  \command{\link[stats]{formula}}; best is to consider the examples below, first. \cr The argument \code{params} is a list that specifies free parameters in a formula description, see \link{RMformula}.}
 
-\newcommand{\argX}{vector of x coordinates, or object of class \code{\link[sp:GridTopology-class]{GridTopology}} or \code{\link[terra:SpatRaster-class]{SpatRaster}}; for more options see \link{RFsimulateAdvanced}.}
+\newcommand{\argX}{vector of x coordinates, or object of class \code{\link{RFgridTopology}} or \code{\link[terra:SpatRaster-class]{SpatRaster}}; for more options see \link{RFsimulateAdvanced}.}
 
 \newcommand{\argYz}{optional vectors of y (z) coordinates, which should not be given if \code{x} is a matrix.}
 

@@ -13,6 +13,7 @@
 \alias{[<-,RFpointsDataFrame-method}
 \alias{[<-,RFpointsDataFrame,ANY,ANY,ANY-method}
 \alias{dimensions,RFpointsDataFrame-method}
+\alias{coordinates,RFpointsDataFrame-method}
 %\alias{isGridded,RFpointsDataFrame-method}
 \alias{variance,RFpointsDataFrame-method}
 %% S3 methods
@@ -74,12 +75,12 @@
  for more details see \code{\link{plot-method}} or type
  \code{method?plot("RFpointsDataFrame")}.}
  \item{show}{\code{signature(x = "RFpointsDataFrame")}:
- uses the \command{show}-method for class  \code{\link[=SpatialPointsDataFrame-class]{SpatialPointsDataFrame}}.}
+ prints a summary of the object.}
  \item{print}{\code{signature(x = "RFpointsDataFrame")}:
  identical to \command{show}-method}
  \item{RFspDataFrame2conventional}{\code{signature(obj =
 	"RFpointsDataFrame")}: conversion to a list of
- non-\pkg{sp}-package based objects; the \code{data}-slot
+ conventional objects; the \code{data}-slot
  is converted to an array of dimension \eqn{[1*(vdim>1) +
 	space-time-dimension + 1*(n>1)]}}
  \item{coordinates}{\code{signature(x = "RFpointsDataFrame")}:

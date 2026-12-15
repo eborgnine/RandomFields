@@ -37,9 +37,10 @@
     \item \bold{S4 objects}
     \itemize{
       \item
-      \pkg{RandomFields} is now based on S4 objects using the package
-      \pkg{sp}. The functions accept both \pkg{sp} objects and simple
-      objects as used in version 2. See also above.      
+      \pkg{RandomFields} is now based on S4 objects of class
+      \code{RFsp}. The functions accept both \code{RFsp} /
+      terra objects and simple objects as used in version 2.
+      See also above.      
     }
     
     \item\bold{Documentation}

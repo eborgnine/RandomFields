@@ -3,6 +3,7 @@
 \alias{RFsp-class}
 \alias{RFspatialDataFrame}
 \alias{RFdataFrame}
+\alias{dimensions}
 %% S4 methods
 \alias{summary,RFsp-method}
 \alias{variance,RFsp-method}
@@ -77,8 +78,7 @@
  \describe{
 % \item{bbox}{\code{signature(obj = "Spatial")}: retrieves the bbox element }
 \item{summary}{\code{signature(obj = "RFsp")}: returns a summary of the
- object; uses or imitates summary method of class
- \code{\link[sp:Spatial-class]{Spatial}} from the \pkg{sp}-package}
+ object}
 \item{dimensions}{\code{signature(obj = "RFsp")}: retrieves the number
  of spatial or spatio-temporal dimensions spanned }
 %\item{isGridded}{\code{signature(obj = "RFsp")}: logical, tells whether

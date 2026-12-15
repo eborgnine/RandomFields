@@ -20,20 +20,7 @@ import("utils")
 #importFrom('colorspace', heat_hcl, rainbow_hcl)
 #importFrom('spam', as.spam, solve.spam, chol.spam)
 
-importClassesFrom('sp',
-#                  "CRS",
-                  "SpatialGridDataFrame",
-                  "SpatialPointsDataFrame",
-                  "SpatialGrid",
-                  "SpatialPixels",
-                  "SpatialPoints",
-                  "Spatial")
-importMethodsFrom("sp", "dimensions")  #"gridded"gibts nicht!
-importFrom('sp', coordinates, CRS, GridTopology, points2grid,
-           SpatialPoints, SpatialGridDataFrame, SpatialPointsDataFrame
-           )
 importFrom('RandomFieldsUtils', Print, RFoptions)
-#import(sp)
 
 
 #import(tcltk2, tcltk, tkrplot)
@@ -58,7 +45,8 @@ export(
 ### others:
     ## never delete PrintModelList as it is used in Roger's book!
     PrintModelList,
-    conventional2RFspDataFrame, sp2RF   
+    conventional2RFspDataFrame, sp2RF,
+    RFgridTopology, coordinates
        )
 
 ## useDynLib(RFutils)
@@ -66,8 +54,14 @@ useDynLib(RandomFields, .registration = TRUE, .fixes = "C_")
 
 # Classes
 
-
-exportClasses()
+exportClasses(RFgridTopology,
+              RFspatialGridDataFrame,
+              RFspatialPointsDataFrame,
+              RFgridDataFrame,
+              RFpointsDataFrame,
+              RFsp,
+              RFspatialDataFrame,
+              RFdataFrame)
 
 exportMethods("[", "[<-", "+", "*", "/", "-", "^", c, 
 	      show, plot, persp, anova, summary, points, lines,
@@ -84,7 +78,7 @@ exportMethods(RFspDataFrame2conventional,
               RFspDataFrame2dataArray,
 #              GridTopology2gridVectors,
               coerce,
-#              coordinates,
+              coordinates,
 #              isGridded,
               dimensions)
 
@@ -166,7 +160,7 @@ S3method(print, RFspatialPointsDataFrame)
 S3method(summary, RFspatialPointsDataFrame)
 
 S3method(print, RFgetModelInfo)
-S3method(as.matrix, GridTopology)
+S3method(as.matrix, RFgridTopology)
 S3method(print, RFratiotest)
 
 

@@ -21,33 +21,28 @@
 
 
 
-setAs("SpatialPointsDataFrame", "RFspatialPointsDataFrame",
-      function(from, to) sp2RF(from))
-setAs("SpatialGridDataFrame", "RFspatialGridDataFrame",
-      function(from, to) sp2RF(from))
-
 setAs("RFspatialGridDataFrame", "RFspatialPointsDataFrame",
-      function(from, to) RFspatialPointsDataFrame(coords=coordinates(from),
-                                                  data=from@data,
-                                                  RFparams=from@.RFparams))
+      function(from, to) RFspatialPointsDataFrame(coords = coordinates(from),
+                                                  data = from@data,
+                                                  proj4string = from@crs,
+                                                  RFparams = from@.RFparams))
 setAs("RFspatialPointsDataFrame", "RFspatialGridDataFrame",
-      function(from, to) RFspatialGridDataFrame(grid=sp::points2grid(from),
-                                                data=from@data,
-                                                RFparams=from@.RFparams))
+      function(from, to) RFspatialGridDataFrame(grid = pointsToGridTopology(from@coords),
+                                                data = from@data,
+                                                proj4string = from@crs,
+                                                RFparams = from@.RFparams))
 
 setAs("RFpointsDataFrame", "RFgridDataFrame",
       function(from, to) {
-        tmp.coord <- sp::SpatialPoints(cbind(from@coords, 1:length(from@coords)))
-        tmp.grid <- sp::points2grid(tmp.coord)
-        grid <- convert2GridTopology(tmp.grid[,1, drop=FALSE])
-        RFgridDataFrame(data=from@data, grid=grid, RFparams=from@.RFparams)
+        grid <- pointsToGridTopology(from@coords)
+        RFgridDataFrame(data = from@data, grid = grid, RFparams = from@.RFparams)
       })
 
 grid2pts1D <- function(from) {
-        coords <- GridTopology2gridVectors(from@grid)[[1]]
-        RFpointsDataFrame(data=from@data, coords=coords,
-                          RFparams=from@.RFparams)
-      }
+  coords <- GridTopology2gridVectors(from@grid)[[1]]
+  RFpointsDataFrame(data = from@data, coords = coords,
+                    RFparams = from@.RFparams)
+}
 setAs("RFgridDataFrame", "RFpointsDataFrame",
       function(from, to) grid2pts1D(from))
 
@@ -169,44 +164,62 @@ setMethod("RFspDataFrame2dataArray", signature=c("RFgridDataFrame"),
 
 
 
-##  convert GridTopology or 3-row matrix to list of vectors
-setGeneric(name = "GridTopology2gridVectors", 
+## convert RFgridTopology or 3-row matrix to list of vectors
+setGeneric(name = "GridTopology2gridVectors",
            def = function(grid) standardGeneric("GridTopology2gridVectors"))
+gridTopologyToVectors <- function(grid) {
+  len <- length(grid@cells.dim)
+  x <- list()
+  for (i in 1:len)
+    x[[i]] <- seq(from = grid@cellcentre.offset[i],
+                  to = grid@cellcentre.offset[i] +
+                    ((grid@cells.dim[i] - 1) * grid@cellsize[i]),
+                  length = grid@cells.dim[i])
+  x
+}
 setMethod("GridTopology2gridVectors",
-          signature=c("GridTopology"),
-          function(grid) {
-            len <- length(grid@cells.dim)
-            x <- list()
-            for (i in 1:len)
-              x[[i]] <- seq(from   = grid@cellcentre.offset[i],
-                            to     = grid@cellcentre.offset[i] +
-                                     ((grid@cells.dim[i]-1) * grid@cellsize[i]),
-                            length = grid@cells.dim[i])
-            return(x)
-          })
+          signature = c("RFgridTopology"),
+          gridTopologyToVectors)
 setMethod("GridTopology2gridVectors",
-          signature=c("matrix"),
+          signature = c("matrix"),
           function(grid) {
-            stopifnot(nrow(grid)==3)
+            stopifnot(nrow(grid) == 3)
             x <- list()
             for (i in 1:ncol(grid))
-              x[[i]] <- seq(from  = grid[1,i],
-                            to    = grid[1,i] + (grid[3,i]-1) * grid[2,i],
-                            length= grid[3,i])
-            return(x)
+              x[[i]] <- seq(from = grid[1, i],
+                            to = grid[1, i] + (grid[3, i] - 1) * grid[2, i],
+                            length = grid[3, i])
+            x
           })
-##  convert GridTopology to 3-row matrix
-as.matrix.GridTopology <- function(x, ...)
-  return(rbind(x@cellcentre.offset, x@cellsize, x@cells.dim))
+## convert RFgridTopology to 3-row matrix
+as.matrix.RFgridTopology <- function(x, ...)
+  rbind(x@cellcentre.offset, x@cellsize, x@cells.dim)
 
 
+## extract or calculate coordinates; first index runs fastest
+coordinatesFromGrid <- function(grid) {
+  vecs <- GridTopology2gridVectors(grid)
+  nms <- names(grid@cellcentre.offset)
+  if (!is.null(nms)) names(vecs) <- nms
+  if (length(vecs) == 1L) {
+    m <- matrix(vecs[[1L]], ncol = 1L)
+    if (!is.null(nms)) colnames(m) <- nms
+    return(m)
+  }
+  as.matrix(expand.grid(vecs, KEEP.OUT.ATTRS = FALSE))
+}
 
-## extract or calculate! coordinates; 
-                                                
-setMethod(f = "coordinates", signature="RFpointsDataFrame",
-          definition=function(obj) return(obj@coords) )
-setMethod(f = "coordinates", signature="RFgridDataFrame",
-          definition=function(obj) coordinates(as(obj, "RFpointsDataFrame")) )
+if (!isGeneric("coordinates"))
+  setGeneric("coordinates", function(obj, ...) standardGeneric("coordinates"))
+
+setMethod(f = "coordinates", signature = "RFpointsDataFrame",
+          definition = function(obj) obj@coords)
+setMethod(f = "coordinates", signature = "RFgridDataFrame",
+          definition = function(obj) coordinatesFromGrid(obj@grid))
+setMethod(f = "coordinates", signature = "RFspatialPointsDataFrame",
+          definition = function(obj) obj@coords)
+setMethod(f = "coordinates", signature = "RFspatialGridDataFrame",
+          definition = function(obj) coordinatesFromGrid(obj@grid))
 
 
 extract.kriging.variance <- function(obj){
@@ -313,16 +326,17 @@ isGridded <- function(obj)
 #setMethod(f="isGridded", "RFspatialPointsDataFrame", function(obj) FALSE)
 
 
-       
-## extend methods for 'Spatial' to class 'RFsp'
-setMethod(f="dimensions", signature="RFspatialGridDataFrame", 
-	  function(obj) (getMethod("dimensions", "Spatial")@.Data)(obj) )
-setMethod(f="dimensions", signature="RFspatialPointsDataFrame", 
-	  function(obj) (getMethod("dimensions", "Spatial")@.Data)(obj) )
-setMethod(f="dimensions", signature="RFgridDataFrame", 
-	  definition=function(obj) return(1))
-setMethod(f="dimensions", signature="RFpointsDataFrame", 
-	  definition=function(obj) return(1))
+if (!isGeneric("dimensions"))
+  setGeneric("dimensions", function(obj) standardGeneric("dimensions"))
+
+setMethod(f = "dimensions", signature = "RFspatialGridDataFrame",
+          definition = function(obj) length(obj@grid@cells.dim))
+setMethod(f = "dimensions", signature = "RFspatialPointsDataFrame",
+          definition = function(obj) ncol(obj@coords))
+setMethod(f = "dimensions", signature = "RFgridDataFrame",
+          definition = function(obj) return(1))
+setMethod(f = "dimensions", signature = "RFpointsDataFrame",
+          definition = function(obj) return(1))
 
 
 

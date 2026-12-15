@@ -673,11 +673,11 @@ UnifyXT <- function(x, y=NULL, z=NULL, T=NULL, grid, distances=NULL,
   }
 
   stopifnot(!missing(x))
-  if (is(x, "RFsp") || isSpObj(x)) {
+  if (is(x, "RFsp")) {
     return(UnifyXT(x=coordinates(x), y=y, z=z, T=T, grid=grid,
                    distances=distances, dim=dim, length.data=length.data,
                    y.ok=y.ok, printlevel=printlevel))
-  }    
+  }
   if (is.SpatRaster(x)) x <- spatRasterToGridTopology(x)
  
   if ((missing(grid) || length(grid) == 0) && !missing(length.data)) {
@@ -704,7 +704,7 @@ UnifyXT <- function(x, y=NULL, z=NULL, T=NULL, grid, distances=NULL,
 
   gridtriple <- FALSE
 
-  if (is.GridTopology <- is(x, "GridTopology")){
+  if (is.GridTopology <- is(x, "RFgridTopology")) {
     x <- rbind(x@cellcentre.offset,
                x@cellsize,
                x@cells.dim)
@@ -1127,7 +1127,7 @@ UnifyData <- function(model, x, y=NULL, z=NULL, T=NULL,  grid, data,
   if (missing(data)) stop("missing data")
   missing.x <- missing(x)  
   
-  if (isSpObj(data)) data <- sp2RF(data)
+  if (is.SpatRaster(data) || is.SpatVector(data)) data <- sp2RF(data)
   if (isRFsp <- is(data, "RFsp") || (is.list(data) && is(data[[1]], "RFsp"))){
     if ( (!missing.x && length(x)!=0) || length(y)!=0   || length(z) != 0 ||
 	length(T) !=  0 || dist.given || length(dim)!=0 || length(grid) != 0)
