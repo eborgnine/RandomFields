@@ -29,20 +29,14 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # Non-GDAL deps under the default UBSAN clang/libc++ toolchain.
+          # Omit terra here: under this ASAN/UBSAN R it double-frees in
+          # Rcpp module init even when built with g++. Covered on R-CMD-check.
           R -q -e 'pak::pkg_install(c(
             "github::eborgnine/RandomFieldsUtils",
             "colorspace", "RColorBrewer", "mvtnorm", "spam",
             "minqa", "soma", "optimx", "nloptr", "pso", "GenSA",
             "testthat", "rcmdcheck"
           ))'
-          # terra links Ubuntu GDAL (libstdc++). Building it with the
-          # container's clang+libc++ yields unresolved GDAL C++ symbols at
-          # load time, so compile terra with g++ instead.
-          mkdir -p ~/.R
-          printf '%s\n' 'CXX=g++' 'CXX11=g++' 'CXX14=g++' 'CXX17=g++' 'CXX20=g++' > ~/.R/Makevars
-          R -q -e 'pak::pkg_install("terra")'
-          rm -f ~/.R/Makevars
       - name: Build source tarball
         run: R CMD build . --no-build-vignettes
 
