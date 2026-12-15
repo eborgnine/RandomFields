@@ -1,10 +1,10 @@
 Package: RandomFields
-Version: 3.3.15
+Version: 4.0.0
 Title: Simulation and Analysis of Random Fields
 Author: Martin Schlather [aut], Alexander Malinowski [aut], Marco Oesting [aut], Daphne Boecker [aut], Kirstin Strokorb [aut], Sebastian Engelke [aut], Johannes Martini [aut], Felix Ballani [aut], Olga Moreva [aut], Jonas Auel [ctr], Peter Menck [ctr], Sebastian Gross [ctr], Ulrike Ober [ctb], Paulo Ribeiro [ctb], Brian D. Ripley [ctb], Richard Singleton [ctb], Ben Pfaff [ctb], R Core Team [ctb], Patrick Brown [cre]
 Maintainer: Patrick Brown <patrick.borgnine@gmail.com>
 LinkingTo: RandomFieldsUtils
-Depends: R (>= 3.5.0), RandomFieldsUtils (>= 1.2.7)
+Depends: R (>= 3.5.0), RandomFieldsUtils (>= 2.0.0)
 Imports: graphics, methods, grDevices, stats, utils
 Suggests: colorspace, RColorBrewer, mvtnorm, terra, tcltk2, tcltk,
         tkrplot, spam, tools, minqa, soma, optimx, nloptr, pso, GenSA,
