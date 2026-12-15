@@ -1,0 +1,68 @@
+# CRAN-like clang-UBSAN check via the R-hub container.
+# https://r-hub.github.io/containers/
+name: sanitizers
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: '0 6 1 * *'  # monthly, with R-CMD-check
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  clang-ubsan:
+    runs-on: ubuntu-latest
+    name: clang-ubsan
+    container:
+      image: ghcr.io/r-hub/containers/clang-ubsan
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      UBSAN_OPTIONS: print_stacktrace=1
+      _R_CHECK_FORCE_SUGGESTS_: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          R -q -e 'pak::pkg_install(c(
+            "github::eborgnine/RandomFieldsUtils",
+            "sp",
+            "colorspace", "RColorBrewer", "mvtnorm", "terra", "spam",
+            "minqa", "soma", "optimx", "nloptr", "pso", "GenSA",
+            "rcmdcheck"
+          ))'
+
+      - name: Build source tarball
+        run: R CMD build . --no-build-vignettes
+
+      - name: Check under UBSAN
+        run: R CMD check --no-manual --ignore-vignettes RandomFields_*.tar.gz
+
+      - name: Show check logs on failure
+        if: failure()
+        run: |
+          for f in RandomFields.Rcheck/00install.out \
+                   RandomFields.Rcheck/00check.log; do
+            echo "===================== $f ====================="
+            cat "$f" 2>/dev/null || echo "(not present)"
+          done
+
+      - name: Fail if UBSAN reported undefined behaviour
+        run: |
+          if grep -RIn "runtime error:" RandomFields.Rcheck/; then
+            echo "::error::UndefinedBehaviorSanitizer reported undefined behaviour."
+            exit 1
+          fi
+          echo "CLEAN: no UBSAN runtime error diagnostics found."
+
+      - name: Upload check directory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RandomFields.Rcheck-clang-ubsan
+          path: RandomFields.Rcheck/
