@@ -1298,7 +1298,7 @@
     Default: \code{TRUE}.
   }
 
-  \code{file}{character; only relevant if
+  \item{\code{file}}{character; only relevant if
     \code{split_screen = TRUE}.
     argument \code{file} in \command{\link{pdf}}
     If \code{""} then no internal naming is performed.

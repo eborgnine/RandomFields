@@ -625,10 +625,9 @@ RFinterpolate <- function(model, x, y=NULL, z=NULL, T=NULL, grid=NULL,
   ## * summary(Res) auch summary der varianz, falls vorhanden
   ## * summary(Res) auch die Kriging methode
 
-  if (is.raster(x)) {
+  if (is.SpatRaster(x)) {
     for (m in 1:L) {
-      Res[[m]] <- raster::raster(Res[[m]])
-      raster::projection(Res[[m]]) <- raster::projection(x)
+      Res[[m]] <- as.SpatRaster(Res[[m]], template = x)
     }
   }
   

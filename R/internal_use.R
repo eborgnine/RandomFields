@@ -236,13 +236,10 @@ ShowInstallErrors <- function(dir, pkgs)
 
 StartExample <- function(reduced = TRUE, save.seed=TRUE) {
   if (save.seed) {
-    RFopt <- RFoptions()    
-#    L <- list(seed=RFopt$basic$seed)
- #   if (length(RFopt$coords) != 0) L$coord_system= RFopt$coords$coord_system
- #   assign("RandomFields_options", envir=.RandomFields.env, L)
+    ## plain lists restore cleanly via RFoptions(LIST=...)
+    RFopt <- RFoptions(no.class=TRUE)
     assign("RandomFields_options", envir=.RandomFields.env, RFopt)
   }
-# Print(ls( envir=.RandomFields.env), .RandomFields.env)
   if (!interactive()) {
     ## do not touch next lines
     ## REDUCED <- reduced, reduced
@@ -252,7 +249,6 @@ StartExample <- function(reduced = TRUE, save.seed=TRUE) {
 }
 
 FinalizeExample <- function() {
-  ## print("finalize")
   if (!interactive()) {
     close.screen(all.screens = TRUE)  
     n <- length(dev.list()) - 2 ## otherwise R CMD check complains
@@ -263,14 +259,11 @@ FinalizeExample <- function() {
       }
     }
   }
-#  Print(ls( envir=.RandomFields.env), .RandomFields.env)
   options <- get("RandomFields_options", envir=.RandomFields.env)
-                                        #
-#  Print(options)
-  options$examples_reduced <- FALSE
+  ## examples_reduced lives under internal, not top-level
+  if (!is.null(options$internal))
+    options$internal$examples_reduced <- FALSE
   RFoptions(LIST = options)
-  #do.call("RFoptions", options)
-  #print("done finalize")
 }
 
 checkExamples <- function(exclude=NULL, include=1:length(.fct.list),

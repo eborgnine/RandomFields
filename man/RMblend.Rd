@@ -21,7 +21,7 @@ RMblend(multi, blend, thresholds, var, scale, Aniso, proj)
    given by \code{multi} is taken. If necessary the components are recycled.
 
    Default: \code{threshold = 0.5}, useful for blending a bivariate
-   field if \code{blend} takes only the values \eqn{0} and {1}.
+   field if \code{blend} takes only the values \eqn{0} and \eqn{1}.
  }
  \item{var,scale,Aniso,proj}{optional arguments; same meaning for any
  \command{\link{RMmodel}}. If not passed, the above

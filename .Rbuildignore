@@ -1,0 +1,9 @@
+^\.github$
+^\.git$
+^.*\.Rcheck$
+^RandomFields.*\.tar\.gz$
+^src/symbols\.rds$
+^autom4te\.cache$
+^config\.status$
+^config\.log$
+^src/Makevars$

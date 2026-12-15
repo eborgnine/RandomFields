@@ -49,6 +49,28 @@ isSpObj <- function(x)
   is(x, "Spatial") && ## version brasilien
   !is(x, "RFsp")
 
+## terra SpatRaster support (replaces former raster::Raster* handling)
+is.SpatRaster <- function(x) inherits(x, "SpatRaster")
+
+spatRasterToGridTopology <- function(x) {
+  if (!requireNamespace("terra", quietly = TRUE))
+    stop("package 'terra' is required to use SpatRaster objects")
+  r <- terra::res(x)
+  sp::GridTopology(cellcentre.offset =
+                     c(terra::xmin(x) + r[1] / 2, terra::ymin(x) + r[2] / 2),
+                   cellsize = r,
+                   cells.dim = as.integer(c(terra::ncol(x), terra::nrow(x))))
+}
+
+as.SpatRaster <- function(x, template = NULL) {
+  if (!requireNamespace("terra", quietly = TRUE))
+    stop("package 'terra' is required to use SpatRaster objects")
+  r <- terra::rast(x)
+  if (!is.null(template) && is.SpatRaster(template))
+    terra::crs(r) <- terra::crs(template)
+  r
+}
+
 
 sp2RF <- function(sp, param=list(n=1, vdim=1)) {
   class(sp) <- paste("RF", tolower(substr(class(sp), 1, 1)),

@@ -678,7 +678,7 @@ UnifyXT <- function(x, y=NULL, z=NULL, T=NULL, grid, distances=NULL,
                    distances=distances, dim=dim, length.data=length.data,
                    y.ok=y.ok, printlevel=printlevel))
   }    
-  if (is.raster(x)) x <- as(x, 'GridTopology')
+  if (is.SpatRaster(x)) x <- spatRasterToGridTopology(x)
  
   if ((missing(grid) || length(grid) == 0) && !missing(length.data)) {
     new <-  try(UnifyXT(x=x, y=y, z=z, T=T, grid=TRUE, distances=distances,

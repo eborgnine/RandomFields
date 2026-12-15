@@ -110,7 +110,7 @@ RFplotEmpVariogram(x, model = NULL, nmax.phi = NA, nmax.theta = NA,
     \item{plot}{\code{signature(x = "RFempVariog")}: gives a plot of the
       empirical variogram, for more details see
       \command{\link{plot-method}}.}
-    \item{plot}{\code{signature(x = "RFempVariog", y = "missing")}}{Gives nice
+    \item{plot}{\code{signature(x = "RFempVariog", y = "missing")}: gives nice
       plots of the empirical variogram; handles binning in up to three
       space-dimensions and a time-dimension, where the empirical variogram
       is plotted along lines which are directed according to the

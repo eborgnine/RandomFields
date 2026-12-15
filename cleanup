@@ -1,2 +1,2 @@
 #!/bin/sh
-rm -rf config.* src/Makevars
+rm -rf config.* src/Makevars src/*.o src/*.so src/*.dylib src/*.tmp src/symbols.rds

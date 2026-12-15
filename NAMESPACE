@@ -16,7 +16,7 @@ import("stats")
 import("utils")
 
 
-#importFrom('raster', raster, projection)
+#importFrom('terra', rast, crs, res, xmin, ymin, ncol, nrow)
 #importFrom('colorspace', heat_hcl, rainbow_hcl)
 #importFrom('spam', as.spam, solve.spam, chol.spam)
 

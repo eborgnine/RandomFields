@@ -150,7 +150,7 @@ RFgetModelInfo_model(model, params, dim = 1, Time = FALSE,
 }
 \me
 
-\seealso{command{\link{RFgetModel}}, \command{\link{RFsimulate}}
+\seealso{\command{\link{RFgetModel}}, \command{\link{RFsimulate}}
 }
 \examples{\dontshow{StartExample()}
 RFoptions(seed=0) ## *ANY* simulation will have the random seed 0; set

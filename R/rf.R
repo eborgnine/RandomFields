@@ -705,9 +705,8 @@ RFsimulate <- function (model, x, y = NULL, z = NULL, T = NULL, grid=NULL,
                                       T=info$loc$T,
                                       vdim_close_together=
                                       RFopt$general$vdim_close_together)
-    if (is.raster(x)) {
-      res <- raster::raster(res)
-      raster::projection(res) <- raster::projection(x)
+    if (is.SpatRaster(x)) {
+      res <- as.SpatRaster(res, template = x)
     }
   }
 

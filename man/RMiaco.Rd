@@ -29,7 +29,7 @@ RMiaco(nu, lambda, delta, var, scale, Aniso, proj)
 \references{
 \itemize{
  \item de Cesare, L., Myers, D.E., and Posa, D. (2002)
- FORPRAN programs for space-time modeling. \emph{Computers \&
+ FORPRAN programs for space-time modeling. \emph{Computers &
  Geosciences} \bold{28}, 205-212.
  \item de Iaco, S.. Myers, D.E., and Posa, D. (2002)
  Nonseparable space-time covariance models: some parameteric

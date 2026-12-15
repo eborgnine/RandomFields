@@ -821,7 +821,7 @@ void PrintPoints(location_type *loc, char *name,
 	     xgr[i][XLENGTH]);
     }
   } else {
-    PRINTF("loc:%s [%d] ", name, lx);
+    PRINTF("loc:%s [%ld] ", name, (long)lx);
     if (lx <= 0) {
       PRINTF("not given! (%d)", addressbits(loc->x));
     } else {
@@ -1263,7 +1263,7 @@ void pmi(model *cov, char all_subs, int level, int maxlevel,
   //leer(level); PRINTF("%-10s %d\n","spec:nmetro", cov->spec.nmetro);
   //leer(level); P10("spec:sigma", cov->spec.sigma);
   if (PMI_print_dollar && cov->Sdollar != NULL) {
-    leer(level); PRINTF("%-10s ", "separabel", cov->Sdollar->separable);
+    leer(level); PRINTF("%-10s %d\n", "separabel", (int)cov->Sdollar->separable);
     // currently none
   } 
   if (PMI_print_details) {

@@ -247,7 +247,7 @@ RFgetMethodNames()
  Rue, H., Held, L. (2005) \emph{Gaussian Markov Random Fields:
  Theory and Applications.}
  Monographs on Statistics and Applied Probability, no \bold{104},
- Chapman \& Hall.
+ Chapman & Hall.
 
 
  \item Turning bands method (TBM), turning layers:

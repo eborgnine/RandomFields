@@ -1,14 +1,18 @@
 Package: RandomFields
-Version: 3.3.14
+Version: 3.3.15
 Title: Simulation and Analysis of Random Fields
-Author: Martin Schlather [aut, cre], Alexander Malinowski [aut], Marco Oesting [aut], Daphne Boecker [aut], Kirstin Strokorb [aut], Sebastian Engelke [aut], Johannes Martini [aut], Felix Ballani [aut], Olga Moreva [aut], Jonas Auel[ctr], Peter Menck [ctr], Sebastian Gross [ctr], Ulrike Ober [ctb], Paulo Ribeiro [ctb], Brian D. Ripley [ctb], Richard Singleton [ctb], Ben Pfaff [ctb], R Core Team [ctb]
-Maintainer: Martin Schlather <schlather@math.uni-mannheim.de>
+Author: Martin Schlather [aut], Alexander Malinowski [aut], Marco Oesting [aut], Daphne Boecker [aut], Kirstin Strokorb [aut], Sebastian Engelke [aut], Johannes Martini [aut], Felix Ballani [aut], Olga Moreva [aut], Jonas Auel [ctr], Peter Menck [ctr], Sebastian Gross [ctr], Ulrike Ober [ctb], Paulo Ribeiro [ctb], Brian D. Ripley [ctb], Richard Singleton [ctb], Ben Pfaff [ctb], R Core Team [ctb], Patrick Borgnine [cre]
+Maintainer: Patrick Borgnine <patrick.borgnine@gmail.com>
 LinkingTo: RandomFieldsUtils
-Depends: R (>= 3.5.0), sp, RandomFieldsUtils (>= 1.1)
+Depends: R (>= 3.5.0), sp, RandomFieldsUtils (>= 1.2.7)
 Imports: graphics, methods, grDevices, stats, utils
-Suggests: colorspace, RColorBrewer, mvtnorm, raster, tcltk2, tcltk,
+Suggests: colorspace, RColorBrewer, mvtnorm, terra, tcltk2, tcltk,
         tkrplot, spam, tools, minqa, soma, optimx, nloptr, pso, GenSA
-Description: Methods for the inference on and the simulation of Gaussian fields are provided. Furthermore, methods for the simulation of extreme value random fields are provided. Main geostatistical parts are based among others on the books by Christian Lantuejoul <doi:10.1007/978-3-662-04808-5>.
+Description: Fork of the archived CRAN package RandomFields. Methods for the
+        inference on and the simulation of Gaussian fields are provided.
+        Furthermore, methods for the simulation of extreme value random fields
+        are provided. Main geostatistical parts are based among others on the
+        books by Christian Lantuejoul <doi:10.1007/978-3-662-04808-5>.
 Collate: aaa_auto.R aaa_globals.R basic.fctns.R bigdata.R Class.R
         convert_new.R convert.R Crossvalidation.R datasets.R D.H.R
         fitbernoulli.R fitbr.R fitgauss.R fitmaxstable.R fitpoisson.R
@@ -20,8 +24,6 @@ Collate: aaa_auto.R aaa_globals.R basic.fctns.R bigdata.R Class.R
         generatemodels.R zzz.R
 License: GPL (>= 3)
 Remotes: eborgnine/RandomFieldsUtils
-URL: https://www.wim.uni-mannheim.de/schlather/publications/software
-Packaged: 2022-01-17 02:19:22 UTC; schlather
+URL: https://github.com/eborgnine/RandomFields
+BugReports: https://github.com/eborgnine/RandomFields/issues
 NeedsCompilation: yes
-Repository: CRAN
-Date/Publication: 2022-01-18 19:12:52 UTC

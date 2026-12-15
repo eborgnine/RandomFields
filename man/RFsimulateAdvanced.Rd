@@ -78,7 +78,7 @@
  }
  \item{x}{matrix of coordinates, or vector of x coordinates, or object
  of class \code{\link[sp:GridTopology-class]{GridTopology}} or
-   \code{\link[raster]{raster}}; 
+   \code{\link[terra:SpatRaster-class]{SpatRaster}}; 
  if matrix, \code{ncol(x)} is the dimension
  of the index space; matrix notation is required in case of more than 3 space
  dimensions; in this case, if \code{grid=FALSE}, \code{x_ij} is the
@@ -372,7 +372,7 @@ General
  Rue, H., Held, L. (2005) \emph{Gaussian Markov Random Fields:
  Theory and Applications.}
  Monographs on Statistics and Applied Probability, no \bold{104},
- Chapman \& Hall.
+ Chapman & Hall.
 
 
  \item Turning bands method (TBM), turning layers:

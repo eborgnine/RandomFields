@@ -1,0 +1,9 @@
+*.o
+*.log
+*.so
+*.dylib
+*.tmp
+src/Makevars
+src/symbols.rds
+config.status
+autom4te.cache/

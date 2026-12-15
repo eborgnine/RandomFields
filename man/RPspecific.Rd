@@ -28,14 +28,14 @@ RPspecific(phi, boxcox)
   \code{RPspecific} is used for specific algorithms or specific features
   for simulating certain covariance functions.
   
-  \itemize{ % i.W. alle Modele mit struct und do Funktion
+  \describe{ % i.W. alle Modele mit struct und do Funktion
     \item{\command{\link{RMplus}}}{
       is able to simulate separately
       the fields given by its summands. This is necessary, e.g., when
       a trend model \command{\link{RMtrend}} is involved.
     }
 
-    \item{\command{\link{RMmult}}} {
+    \item{\command{\link{RMmult}}}{
       for Gaussian random fields only.
       \command{RMmult} simulates the random fields
       of all the components and multiplies them. This is repeated
