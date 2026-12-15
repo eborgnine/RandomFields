@@ -29,14 +29,20 @@ jobs:
 
       - name: Install dependencies
         run: |
+          # Non-GDAL deps under the default UBSAN clang/libc++ toolchain.
           R -q -e 'pak::pkg_install(c(
             "github::eborgnine/RandomFieldsUtils",
-            "sp",
-            "colorspace", "RColorBrewer", "mvtnorm", "terra", "spam",
+            "colorspace", "RColorBrewer", "mvtnorm", "spam",
             "minqa", "soma", "optimx", "nloptr", "pso", "GenSA",
             "rcmdcheck"
           ))'
-
+          # terra links Ubuntu GDAL (libstdc++). Building it with the
+          # container's clang+libc++ yields unresolved GDAL C++ symbols at
+          # load time, so compile terra with g++ instead.
+          mkdir -p ~/.R
+          printf '%s\n' 'CXX=g++' 'CXX11=g++' 'CXX14=g++' 'CXX17=g++' 'CXX20=g++' > ~/.R/Makevars
+          R -q -e 'pak::pkg_install("terra")'
+          rm -f ~/.R/Makevars
       - name: Build source tarball
         run: R CMD build . --no-build-vignettes
 
