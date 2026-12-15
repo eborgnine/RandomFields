@@ -238,7 +238,7 @@
       Journal of Statistical Software}, \bold{63} (8), 1-25,
     url          = \sQuote{http://www.jstatsoft.org/v63/i08/}
     \item
-    see also the corresponding \href{../doc/multivariate_jss.pdf}{vignette}.
+    see also \url{https://www.jstatsoft.org/v63/i08/}.
   } 
  }
 \section{Contributions}{

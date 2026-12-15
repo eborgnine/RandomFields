@@ -36,7 +36,7 @@ See \link{RMmodelsTrend}.
    \command{\link{RM}},
  \command{\link{RMmodelsAdvanced}}
 
- \sQuote{\href{../doc/nonstationary_jss.pdf}{nonstationary}}, a vignette
+ the (no longer shipped) \sQuote{nonstationary} vignette
  for non-stationary geostatistics
 }
 

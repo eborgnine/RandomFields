@@ -87,8 +87,8 @@ fitvario(x, y=NULL, z=NULL, T=NULL, data, model, param, lower=NULL,
  }
 }
 \value{
- See \sQuote{\href{../doc/version.pdf}{version2}}
- for details on these obsolete commands.
+ See the (no longer shipped) version-2 documentation for details
+ on these obsolete commands.
 }
 \seealso{
   The functions that should be used instead are, for instance,
@@ -99,8 +99,8 @@ fitvario(x, y=NULL, z=NULL, T=NULL, data, model, param, lower=NULL,
  \command{\link{RFoptions}}, \command{\link{RFhurst}},
  \command{\link{RFfractaldim}}
 
- See \sQuote{\href{../doc/version.pdf}{version2}}
- for details on the obsolete commands.
+ See the (no longer shipped) version-2 documentation for details
+ on the obsolete commands.
  
 }
 

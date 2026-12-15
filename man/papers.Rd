@@ -56,8 +56,8 @@
     url          = \sQuote{http://www.jstatsoft.org/v63/i08/},
 
     
- See  \sQuote{\href{../doc/multivariate_jss.pdf}{multivariate_jss}} for
- the vignette.
+ See \url{https://www.jstatsoft.org/v63/i08/} for the article
+ (formerly also shipped as vignette \sQuote{multivariate_jss}).
 
  
 

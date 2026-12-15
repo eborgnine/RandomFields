@@ -212,8 +212,7 @@ See \link{RMmodelsTailCorrelation}.
       Journal of Statistical Software}, \bold{63} (8), 1-25,
     url          = \sQuote{http://www.jstatsoft.org/v63/i08/}
 
-    \sQuote{\href{../doc/multivariate_jss.pdf}{multivariate}}, the
-    corresponding vignette.
+    See also \url{https://www.jstatsoft.org/v63/i08/}.
 
  \item Yaglom, A.M. (1987) \emph{Correlation Theory of Stationary and
  Related Random Functions I, Basic Results.}

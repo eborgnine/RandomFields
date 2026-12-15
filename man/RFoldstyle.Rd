@@ -24,7 +24,7 @@ RFoldstyle(old=TRUE)
 %  functions. Note that the documentation is not maintained.
 %}
 \seealso{
- See \sQuote{\href{../doc/version.pdf}{version2}}
+ See the (no longer shipped) version-2 documentation
  for details on the commands of version 2.
 }
 

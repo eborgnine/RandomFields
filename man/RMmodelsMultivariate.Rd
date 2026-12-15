@@ -85,8 +85,8 @@ matrix\cr
    \command{\link{RM}},
  \command{\link{RMmodelsAdvanced}}
 
- \sQuote{\href{../doc/multivariate_jss.pdf}{multivariate}}, a vignette
- for multivariate geostatistics
+ \url{https://www.jstatsoft.org/v63/i08/}, the article
+ (formerly vignette \sQuote{multivariate}) on multivariate geostatistics
 }
 
 \me

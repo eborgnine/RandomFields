@@ -34,7 +34,7 @@ jobs:
             "github::eborgnine/RandomFieldsUtils",
             "colorspace", "RColorBrewer", "mvtnorm", "spam",
             "minqa", "soma", "optimx", "nloptr", "pso", "GenSA",
-            "rcmdcheck"
+            "testthat", "rcmdcheck"
           ))'
           # terra links Ubuntu GDAL (libstdc++). Building it with the
           # container's clang+libc++ yields unresolved GDAL C++ symbols at
