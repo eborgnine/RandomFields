@@ -24,7 +24,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <stdio.h>  
 #include <string.h>
 #include <stdint.h>
-#include <inttypes.h>
 
 #include <Basic_utils.h>
 #include <Rdefines.h>
@@ -1123,9 +1122,9 @@ void pmi(model *cov, char all_subs, int level, int maxlevel,
   assert(cov->base != NULL);
   if (level == 0 || PMI_print_structure) {
      leer(level);
-     PRINTF("%-10s %s [%d]; KEY=%" PRIuPTR " (%d)\n", "root",
+     PRINTF("%-10s %s [%d]; KEY=%p (%d)\n", "root",
 	    NAME(cov->root), cov->root->zaehler,
-	    (uintptr_t) KEYtypeOf(cov), KEYtypeOf(cov)->currentRegister);
+	    (void *) KEYtypeOf(cov), KEYtypeOf(cov)->currentRegister);
   }
    
   int  o,
