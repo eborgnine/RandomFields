@@ -39,19 +39,22 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define SYSOF(cov) (cov)->own
 
 
-#define LASTSYSTEM(sys) LASTi((sys)[0])
-#define RESETLAST(sys) LASTi((sys)[0])=0
-#define CUMXOHNE(sys, s) ((s==0) ? 0 : CUMXMITi((sys)[(s)-1]))
-#define CUMXMIT(sys, s) CUMXMITi((sys)[s])
-#define TOTALXDIM(sys) CUMXMITi((sys)[LASTSYSTEM(sys)])
-#define XDIM(sys, s) XDIMi((sys)[s]) // OK
-#define LOGDIM(sys, s) LOGDIMi((sys)[s])
-#define MAXDIM(sys, s) MAXDIMi((sys)[s])
+/* SYS_AT: index via (void*) so GCC does not warn -Warray-bounds when
+   MAXSYSTEMS==1 but callers still pass a runtime index expression. */
+#define SYS_AT(sys, s) (((system_type *)(void *)(sys))[(s)])
+#define LASTSYSTEM(sys) LASTi(SYS_AT(sys, 0))
+#define RESETLAST(sys) LASTi(SYS_AT(sys, 0))=0
+#define CUMXOHNE(sys, s) ((s==0) ? 0 : CUMXMITi(SYS_AT(sys, (s)-1)))
+#define CUMXMIT(sys, s) CUMXMITi(SYS_AT(sys, s))
+#define TOTALXDIM(sys) CUMXMITi(SYS_AT(sys, LASTSYSTEM(sys)))
+#define XDIM(sys, s) XDIMi(SYS_AT(sys, s)) // OK
+#define LOGDIM(sys, s) LOGDIMi(SYS_AT(sys, s))
+#define MAXDIM(sys, s) MAXDIMi(SYS_AT(sys, s))
 
 
-#define ISO(sys, s) ISOi((sys)[s])
-#define DOM(sys, s) DOMi((sys)[s])
-#define SYSTYPE(sys, s) TYPEi((sys)[s])
+#define ISO(sys, s) ISOi(SYS_AT(sys, s))
+#define DOM(sys, s) DOMi(SYS_AT(sys, s))
+#define SYSTYPE(sys, s) TYPEi(SYS_AT(sys, s))
 #define COPYSYS(to, from) MEMCOPY(to, from, sizeof(system_type))
 #define COPYALLSYSTEMS(to, from, keepnr) {		\
     int nr_;						\
@@ -61,7 +64,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     /* muss hier mit SET_NR statt set_nr gearbeitet werden ?? */	\
   }
 #define COPYALLSYSTEMS_COND(to, from, keepnr) { 			\
-    bool gatter_set_ = LASTi(((cov)->gatter)[0]) >= 0;			\
+    bool gatter_set_ = LASTi(SYS_AT((cov)->gatter, 0)) >= 0;		\
     int nr_ = MISMATCH; if (gatter_set_ && keepnr) nr_= SYSMODEL(to);	\
     MEMCOPY(to, from, sizeof(Systems_type));				\
     if (gatter_set_ && keepnr) { set_nr(to, nr_); }			\
@@ -69,7 +72,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
   }
 #define ANYOWNDIM OWNTOTALXDIM
 #define ANYDIMOF(cov) OWNTOTALXDIM
-#define SYSMODEL(sys) NRi((sys)[0])
+#define SYSMODEL(sys) NRi(SYS_AT(sys, 0))
 
 
 
