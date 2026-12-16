@@ -2604,37 +2604,6 @@ int init_rectangular(model *cov, gen_storage VARIABLE_IS_NOT_USED *s){
 
   // if (OUTER_CUM < 1.0) { APMI(cov); }
 
-  if (false) {
-    double mini=1e-6, u,w,t, tot_u=0.0, tot_t=0.0, e,
-      xx = mini;
-    // 
-    mini = STEP; xx=INNER-mini;
-    double end;
-    int k,
-      n = NSTEP
-      ;
-    n = 1 * NSTEP;
-    assert(mini >= 0.0);
-    assert(xx >= 0.0);
-    for (k=0, end=INNER; k<=n+1; k++, end+=STEP) {
-      if (k==n+1) end *= 5;
-      u = t = 0.0;
-      while (xx < end) {
-	ABSFCTN(&xx, next, &w);
-	double y = xx + 1e-10;
-	assert(y >= 0.0);
-	evaluate_rectangular(&y, cov, &e);
-	//printf("%10g %10e %10e\n", xx, w, e);
-	u += w * 4 * M_PI / 3 * (powl(xx + mini, 3) - powl(xx, 3));
-	t += w * (powl(2 * (xx + mini), 3) - powl(2 * xx, 3));
-	xx += mini;
-      }
-      tot_u += u;
-      tot_t += t;
-      //      printf("%d %10e %10e tot=%10g %10g\n", k-1, u, t, tot_u, tot_t);
-    }
-  }
-
   //  printf("totalweight=%10g\n", OUTER_CUM);
   assert(OUTER_CUM >= 1.0 || NEXTNR != STROKORB_MONO); 
   //

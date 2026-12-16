@@ -652,20 +652,11 @@ void set_lowerbounds(model *cov) {
 
 int prepareBRoptim(model *cov) {
   br_storage *sBR = cov->Sbr;
-  model *key = sBR->m3.sub[0];
-  location_type *keyloc = Loc(key);
-  double  step = P0(BR_MESHSIZE),
-        **xgr = keyloc->xgr;
-  int i, j, d,
+  double step = P0(BR_MESHSIZE);
+  int i, j,
     vertnumber = P0INT(BR_VERTNUMBER),
-    dim = ANYDIM,
-    maxradius = 1,
     minradius = (int) (sBR->m3.minradius/step);
 
-  for (d=0; d<dim; d++) {
-    maxradius *= (int) FLOOR(xgr[d][XLENGTH] / 2.0) + 1;
-  }
- 
   switch(P0INT(BR_OPTIM)) {
   case 0:   
     if (ISNAN(P0(BR_LAMBDA))) P(BR_LAMBDA)[0] = 1.0;

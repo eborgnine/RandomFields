@@ -1363,7 +1363,6 @@ void doMproc(model *cov, gen_storage *S){
 
   trafo &= subM;
   vdimSq = 0; // do as if always we have multivariate case
-  double *value = NULL, *zero = NULL;
 
   //PMI(cov);
   
