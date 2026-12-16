@@ -2094,19 +2094,21 @@ int get_internal_ranges(model *cov, model *min, model *max,
 
 
 void strround(double x, char *s){
-  if (x==RF_INF)  SPRINTF(s, "Inf"); else
-    if (x==RF_NEGINF)  SPRINTF(s, "-Inf"); else
-      if (x == FLOOR(x + 0.5)) SPRINTF(s, "%d", (int) x);
-      else SPRINTF(s, "%10g", x);
+  /* callers pass buffers of length >= 30 */
+  if (x==RF_INF)  std::snprintf(s, 30, "Inf"); else
+    if (x==RF_NEGINF)  std::snprintf(s, 30, "-Inf"); else
+      if (x == FLOOR(x + 0.5)) std::snprintf(s, 30, "%d", (int) x);
+      else std::snprintf(s, 30, "%10g", x);
 }
 void addmsg(double value, const char *Sign, double y, char *msg) {
+  /* callers pass Msg[255] */
   char str1[30], str2[30];
   if ( FABS(value - y) <= 1e-8 *  y) {
-    SPRINTF(msg, "%12.12e %.5s %12.12e", value, Sign, y);
+    std::snprintf(msg, 255, "%12.12e %.5s %12.12e", value, Sign, y);
   } else {
     strround(value, str1);
     strround(y, str2);
-    SPRINTF(msg, "%.50s %.5s %.50s", str1, Sign, str2);
+    std::snprintf(msg, 255, "%.50s %.5s %.50s", str1, Sign, str2);
   }
 }
 /*

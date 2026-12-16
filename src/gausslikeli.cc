@@ -1375,11 +1375,11 @@ void GetBeta(model *cov, likelihood_storage *L, int *neffect)  {
       assert(L->betanames[base] == NULL);
       if (b == 1) {
 	L->betanames[base] = (char*) MALLOC(bytes);
-	SPRINTF(L->betanames[base], "%.50s", abbr);
+	std::snprintf(L->betanames[base], (size_t) bytes, "%.50s", abbr);
       } else {
 	for (int ii=0; ii<b; ii++) {
 	  L->betanames[base + ii] = (char*) MALLOC(bytes);
-	  SPRINTF(L->betanames[base + ii], "%.50s.%d", abbr, ii);
+	  std::snprintf(L->betanames[base + ii], (size_t) bytes, "%.50s.%d", abbr, ii);
 	}
       }
 
